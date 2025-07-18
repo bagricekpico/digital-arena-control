@@ -10,7 +10,8 @@ import {
   X,
   Gamepad2,
   Shield,
-  Zap
+  Zap,
+  Code
 } from "lucide-react";
 
 const Navigation = () => {
@@ -18,6 +19,7 @@ const Navigation = () => {
 
   const navItems = [
     { icon: Server, label: "Game Servers", href: "/panel" },
+    { icon: Code, label: "PHP Apps", href: "/php-panel" },
     { icon: Monitor, label: "VPS Management", href: "/panel" },
     { icon: BarChart3, label: "Analytics", href: "#analytics" },
     { icon: Settings, label: "Settings", href: "/settings" },
@@ -69,10 +71,16 @@ const Navigation = () => {
             <Button variant="outline" className="border-primary/50 hover:border-primary" asChild>
               <Link to="/login">Login</Link>
             </Button>
-            <Button className="bg-gradient-primary hover:scale-105 transition-transform duration-300" asChild>
+            <Button className="bg-gradient-primary hover:scale-105 transition-transform duration-300 mr-2" asChild>
               <Link to="/panel">
                 <Gamepad2 className="h-4 w-4 mr-2" />
-                Panel
+                Game Panel
+              </Link>
+            </Button>
+            <Button className="bg-gradient-primary hover:scale-105 transition-transform duration-300" asChild>
+              <Link to="/php-panel">
+                <Code className="h-4 w-4 mr-2" />
+                PHP Panel
               </Link>
             </Button>
           </div>
@@ -118,10 +126,16 @@ const Navigation = () => {
                 <Button variant="outline" className="border-primary/50" asChild>
                   <Link to="/login">Login</Link>
                 </Button>
-                <Button className="bg-gradient-primary" asChild>
+                <Button className="bg-gradient-primary mb-2" asChild>
                   <Link to="/panel">
                     <Gamepad2 className="h-4 w-4 mr-2" />
-                    Panel
+                    Game Panel
+                  </Link>
+                </Button>
+                <Button className="bg-gradient-primary" asChild>
+                  <Link to="/php-panel">
+                    <Code className="h-4 w-4 mr-2" />
+                    PHP Panel
                   </Link>
                 </Button>
               </div>

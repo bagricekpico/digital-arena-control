@@ -7,12 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Save, Server, Database, Key, User, LogOut, Home, Mail, Shield, Users, Bell } from "lucide-react";
+import { Save, Server, Database, Key, User, LogOut, Home, Mail, Shield, Users, Bell, Code } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import APIStatus from "@/components/APIStatus";
 import TwoFactorSetup from "@/components/TwoFactorSetup";
 import UserManagement from "@/components/UserManagement";
 import NotificationSystem from "@/components/NotificationSystem";
+import PHPServerManagement from "@/components/PHPServerManagement";
 
 const Settings = () => {
   const [pterodactylConfig, setPterodactylConfig] = useState({
@@ -131,9 +132,10 @@ const Settings = () => {
       </div>
 
       <Tabs defaultValue="pterodactyl" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="pterodactyl">APIs</TabsTrigger>
           <TabsTrigger value="user">Profile</TabsTrigger>
+          <TabsTrigger value="php">PHP Servers</TabsTrigger>
           <TabsTrigger value="smtp">SMTP</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="users">Users</TabsTrigger>
@@ -306,6 +308,10 @@ const Settings = () => {
               </Button>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="php">
+          <PHPServerManagement />
         </TabsContent>
 
         <TabsContent value="smtp">
