@@ -1,29 +1,38 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
 import { 
-  Server, 
-  Monitor, 
   Play, 
   Square, 
   RotateCcw, 
   Settings, 
-  Users,
+  Server, 
+  Users, 
   Activity,
   HardDrive,
   Cpu,
   MemoryStick,
-  Wifi,
+  Network,
+  Power,
+  PowerOff,
+  Pause,
+  MoreVertical,
+  Database,
+  Monitor,
+  LogOut,
+  Home,
   Plus,
-  Terminal,
-  Upload
+  Terminal
 } from "lucide-react";
-import Navigation from "@/components/Navigation";
 
 const Panel = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [activeServers] = useState([
     {
       id: 1,
@@ -105,9 +114,49 @@ const Panel = () => {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("isAuthenticated");
+    localStorage.removeItem("userEmail");
+    toast({
+      title: "Logged out",
+      description: "You have been signed out successfully.",
+    });
+    navigate("/login");
+  };
+
+  const handleServerAction = (serverName: string, action: string) => {
+    toast({
+      title: `Server ${action}`,
+      description: `${serverName} is being ${action.toLowerCase()}...`,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <Navigation />
+      {/* Navigation Bar */}
+      <nav className="border-b bg-card">
+        <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+          <h1 className="text-2xl font-bold">Control Panel</h1>
+          <div className="flex items-center gap-4">
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/">
+                <Home className="w-4 h-4 mr-2" />
+                Home
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/settings">
+                <Settings className="w-4 h-4 mr-2" />
+                Settings
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleLogout}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </nav>
       
       <div className="container mx-auto px-4 pt-20 pb-8">
         <div className="mb-8">

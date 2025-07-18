@@ -20,7 +20,7 @@ const Navigation = () => {
     { icon: Server, label: "Game Servers", href: "/panel" },
     { icon: Monitor, label: "VPS Management", href: "/panel" },
     { icon: BarChart3, label: "Analytics", href: "#analytics" },
-    { icon: Settings, label: "Admin Panel", href: "#admin" },
+    { icon: Settings, label: "Settings", href: "/settings" },
   ];
 
   return (
@@ -66,12 +66,14 @@ const Navigation = () => {
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center space-x-3">
-            <Button variant="outline" className="border-primary/50 hover:border-primary">
-              Login
+            <Button variant="outline" className="border-primary/50 hover:border-primary" asChild>
+              <Link to="/login">Login</Link>
             </Button>
-            <Button className="bg-gradient-primary hover:scale-105 transition-transform duration-300">
-              <Gamepad2 className="h-4 w-4 mr-2" />
-              Start Hosting
+            <Button className="bg-gradient-primary hover:scale-105 transition-transform duration-300" asChild>
+              <Link to="/panel">
+                <Gamepad2 className="h-4 w-4 mr-2" />
+                Panel
+              </Link>
             </Button>
           </div>
 
@@ -113,12 +115,14 @@ const Navigation = () => {
                 )
               ))}
               <div className="flex flex-col space-y-2 pt-2">
-                <Button variant="outline" className="border-primary/50">
-                  Login
+                <Button variant="outline" className="border-primary/50" asChild>
+                  <Link to="/login">Login</Link>
                 </Button>
-                <Button className="bg-gradient-primary">
-                  <Gamepad2 className="h-4 w-4 mr-2" />
-                  Start Hosting
+                <Button className="bg-gradient-primary" asChild>
+                  <Link to="/panel">
+                    <Gamepad2 className="h-4 w-4 mr-2" />
+                    Panel
+                  </Link>
                 </Button>
               </div>
             </div>
