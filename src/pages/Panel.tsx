@@ -236,13 +236,28 @@ const Panel = () => {
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                      <Button size="sm" variant="outline" className="flex-1">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="flex-1"
+                        onClick={() => handleServerAction(server.name, "Start")}
+                      >
                         <Play className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="flex-1"
+                        onClick={() => handleServerAction(server.name, "Stop")}
+                      >
                         <Square className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="flex-1"
+                        onClick={() => handleServerAction(server.name, "Restart")}
+                      >
                         <RotateCcw className="h-4 w-4" />
                       </Button>
                       <Button size="sm" variant="outline" className="flex-1">
@@ -314,13 +329,28 @@ const Panel = () => {
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                      <Button size="sm" variant="outline" className="flex-1">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="flex-1"
+                        onClick={() => handleServerAction(vps.name, "Start")}
+                      >
                         <Play className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="flex-1"
+                        onClick={() => handleServerAction(vps.name, "Stop")}
+                      >
                         <Square className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="flex-1"
+                        onClick={() => handleServerAction(vps.name, "Restart")}
+                      >
                         <RotateCcw className="h-4 w-4" />
                       </Button>
                       <Button size="sm" variant="outline" className="flex-1">
