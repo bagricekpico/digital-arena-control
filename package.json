@@ -8,7 +8,10 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "backend:dev": "npm run dev --prefix backend",
+    "backend:scan": "npm run scan --prefix backend",
+    "backend:clear": "npm run clear-cache --prefix backend"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
