@@ -1,182 +1,142 @@
-# Server Management Panel
+# Digital Arena Control – Personal Media Server
 
-A modern, self-hostable control panel for managing Pterodactyl game servers and Proxmox VPS instances.
+A minimal, production-minded media server for streaming your private video collection. The stack combines a Node.js + Express backend, SQLite database, on-demand ffmpeg transcoding, and a modern Vite + React frontend powered by hls.js playback. Everything is designed to run on your own machine with Docker support out of the box.
 
 ## Features
 
-- 🎮 **Game Server Management** - Control Pterodactyl servers
-- 🖥️ **VPS Management** - Manage Proxmox virtual machines
-- 🔐 **Authentication** - Secure login system
-- ⚙️ **API Integration** - Connect to your existing infrastructure
-- 📱 **Responsive Design** - Works on desktop and mobile
-- 🎨 **Modern UI** - Clean, professional interface
+- 🔎 **Smart library scanner** – Indexes video files from a configurable media folder and stores metadata (filename, duration, size, thumbnail).
+- 🧠 **On-demand HLS** – Generates adaptive HLS manifests and segments on the first play, caching them for future requests.
+- 🖼️ **Automatic thumbnails** – Uses ffmpeg to snapshot artwork when missing.
+- 🔐 **Local-only auth** – Single admin account stored in SQLite with session cookies/JWT.
+- 🔍 **Search & filtering** – Quickly locate videos by filename and duration range.
+- 📺 **Responsive UI** – Animated cards, real-time transcode status, and a full-screen player using hls.js.
+- 📦 **Container ready** – Backend + frontend Dockerfiles plus a docker-compose stack with persistent media/cache volumes.
 
-## Quick Start
+## Project structure
 
-### Prerequisites
-
-- Node.js 18+ 
-- npm, yarn, or bun
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone <your-repo-url>
-cd server-management-panel
+```
+.
+├── backend/              # Express API, ffmpeg helpers, SQLite access, CLI
+│   ├── src/
+│   ├── Dockerfile
+│   └── .env.example
+├── src/                  # React frontend source (Vite + Tailwind)
+├── frontend.Dockerfile   # Production frontend image (nginx)
+├── docker-compose.yml    # Orchestrates backend + frontend containers
+├── .dockerignore
+└── README.md
 ```
 
-2. Install dependencies:
-```bash
-npm install
-# or
-yarn install
-# or
-bun install
-```
+## Prerequisites
 
-3. Start the development server:
-```bash
-npm run dev
-# or
-yarn dev
-# or
-bun dev
-```
-
-4. Open your browser and navigate to `http://localhost:5173`
+- Node.js 18+ and npm (or run everything via Docker)
+- ffmpeg & ffprobe available on your PATH
+- Docker + docker-compose (optional, for containerized runs)
 
 ## Configuration
 
-### Default Login Credentials
-
-For demonstration purposes, use these credentials:
-- **Email:** admin@panel.com
-- **Password:** admin123
-
-### API Configuration
-
-1. Navigate to Settings after logging in
-2. Configure your Pterodactyl panel:
-   - Panel URL: Your Pterodactyl installation URL
-   - API Key: Your Pterodactyl client API key
-3. Configure your Proxmox server:
-   - Proxmox URL: Your Proxmox VE URL (usually port 8006)
-   - Username: Proxmox user (e.g., root@pam)
-   - Password/Token: Password or API token
-
-## Deployment
-
-### Build for Production
+All backend settings live in `backend/.env.example`. Copy it to `backend/.env` and adjust for your environment.
 
 ```bash
-npm run build
-# or
-yarn build
-# or
-bun run build
+cp backend/.env.example backend/.env
 ```
 
-### Self-Hosting Options
+Key settings:
 
-1. **Static Hosting** - Deploy the `dist` folder to any web server
-2. **Docker** - Create a simple nginx container
-3. **VPS Deployment** - Use nginx/apache as reverse proxy
+| Variable | Description |
+| --- | --- |
+| `MEDIA_ROOT` | Absolute path on the host where your video files live. |
+| `CACHE_ROOT` | Folder for generated HLS playlists/segments and thumbnails. |
+| `SQLITE_PATH` | Location of the SQLite database file. |
+| `ACCESS_TOKEN` | Secret used to sign JWT access tokens (keep private). |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Credentials for the single admin account. |
+| `PORT` | Backend HTTP port (defaults to 4000). |
+| `BIND_HOST` | Interface to bind the API (use `127.0.0.1` locally, `0.0.0.0` for Docker). |
 
-### Example nginx Configuration
+Frontend requests the backend at `VITE_API_BASE_URL` (defaults to `http://localhost:4000`). Override via `.env` or Docker build args if needed.
 
-```nginx
-server {
-    listen 80;
-    server_name your-domain.com;
-    
-    location / {
-        root /path/to/your/dist;
-        index index.html;
-        try_files $uri $uri/ /index.html;
-    }
-}
+## Running locally (without Docker)
+
+Install dependencies for both backend and frontend, run migrations, and start the dev servers.
+
+```bash
+# Backend setup
+yarn --cwd backend install    # or npm install --prefix backend
+npm --prefix backend run migrate
+npm --prefix backend run dev
+
+# Frontend setup (in another terminal)
+npm install
+npm run dev
 ```
 
-## Development
+Open <http://localhost:5173>. The frontend proxies API requests to the backend defined by `VITE_API_BASE_URL`.
 
-### Project Structure
+> ℹ️ The player loads `hls.js@1.5.8` from the jsDelivr CDN at runtime so you do not need to install the package locally.
 
-```
-src/
-├── components/          # Reusable UI components
-│   ├── ui/             # Base UI components (shadcn/ui)
-│   ├── APIStatus.tsx   # API connection status
-│   ├── Navigation.tsx  # Main navigation
-│   └── ProtectedRoute.tsx # Route protection
-├── pages/              # Application pages
-│   ├── Index.tsx       # Landing page
-│   ├── Login.tsx       # Authentication
-│   ├── Panel.tsx       # Main control panel
-│   ├── Settings.tsx    # Configuration
-│   └── NotFound.tsx    # 404 page
-├── hooks/              # Custom React hooks
-├── lib/                # Utility functions
-└── index.css           # Global styles
+### Library management CLI
+
+Run through the backend package scripts:
+
+```bash
+# Scan new media and update thumbnails
+npm --prefix backend run cli -- scan
+
+# Drop existing metadata and rebuild from scratch
+npm --prefix backend run cli -- reindex
+
+# Clear generated HLS playlists/segments
+npm --prefix backend run cli -- clear-cache
 ```
 
-### Adding New Features
+## Running with Docker
 
-1. **New Pages** - Add to `src/pages/` and update routing in `App.tsx`
-2. **API Integration** - Modify the API status components and add real API calls
-3. **Authentication** - Replace localStorage with your preferred auth system
-4. **Styling** - Use the existing design system in `index.css` and Tailwind config
+```bash
+cp backend/.env.example backend/.env  # ensure configuration exists
 
-## API Integration
+# Build and start both services
+docker compose up --build
+```
 
-### Pterodactyl Integration
+Services:
 
-The panel is designed to work with Pterodactyl's Client API. You'll need to:
+- **backend** – Express API + ffmpeg helpers exposed on `localhost:4000`.
+- **frontend** – Static React build served by nginx on `localhost:5173`.
 
-1. Generate a Client API key from your Pterodactyl panel
-2. Update the API calls in the components to use real endpoints
-3. Handle authentication and CORS as needed
+Volumes:
 
-### Proxmox Integration
+- `media-library` – Mount this to your host media directory in production.
+- `cache-store` – Persist transcoded segments and thumbnails.
+- `backend-data` – Stores the SQLite database file.
 
-For Proxmox integration:
+To point at an existing media folder on the host, edit `docker-compose.yml` and bind mount the directory (e.g. `- ./movies:/media`).
 
-1. Enable the Proxmox VE API
-2. Create API tokens or use username/password
-3. Handle PVE ticket authentication
-4. Update the API calls for real Proxmox endpoints
+## ffmpeg reference commands
 
-## Security Considerations
+The server wraps these commands internally. Use them as a reference when troubleshooting or customizing:
 
-- ⚠️ **Demo Authentication** - Replace the demo login with real authentication
-- 🔒 **API Keys** - Store sensitive data securely (not in localStorage for production)
-- 🌐 **CORS** - Configure your APIs to allow requests from your domain
-- 🔐 **SSL** - Always use HTTPS in production
-- 🛡️ **Input Validation** - Validate all user inputs
+```bash
+# Generate HLS (run inside backend container)
+ffmpeg -y -i <input> -preset fast -g 48 -sc_threshold 0 \
+  -map 0:v:0 -map 0:a:0? -c:v libx264 -c:a aac -b:a 128k \
+  -hls_time 6 -hls_playlist_type vod \
+  -hls_segment_filename "segment-%03d.ts" index.m3u8
 
-## Contributing
+# Create a thumbnail 2 seconds into the file
+ffmpeg -ss 00:00:02 -i <input> -frames:v 1 -vf scale=320:-1 thumbnail.jpg
+```
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+## Security notes
 
-## License
+- The backend binds to `0.0.0.0` inside containers; when running bare-metal set `BIND_HOST=127.0.0.1` and keep it behind your LAN unless you add HTTPS, authentication hardening, and DRM/licensing if required.
+- Always set a strong `ACCESS_TOKEN`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` before going live.
+- The stack is designed for personal, local usage. Do not expose it to the public internet without additional security layers.
 
-This project is open source and available under the MIT License.
+## Extensibility ideas
 
-## Support
+- Add multi-user support with per-user watchlists.
+- Track play history and resume progress.
+- Introduce background jobs for proactive transcoding.
+- Support hardware-accelerated ffmpeg profiles.
 
-- Check the issues page for known problems
-- Create new issues for bugs or feature requests
-- Refer to Pterodactyl and Proxmox documentation for API details
-
-## Technology Stack
-
-- **Frontend:** React 18, TypeScript, Vite
-- **UI:** Tailwind CSS, shadcn/ui components
-- **Icons:** Lucide React
-- **Routing:** React Router
-- **Build:** Vite
-- **Deployment:** Static hosting ready
+Enjoy your private streaming setup! 🎬
